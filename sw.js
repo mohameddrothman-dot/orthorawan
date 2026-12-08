@@ -3,7 +3,7 @@
    مهم: كل ما تعدّل أي ملف، كبّر رقم VERSION (v1 → v2 ...)
    لحتى الموبايل ينزّل النسخة الجديدة.
    ========================================================= */
-const VERSION = 'v3';
+const VERSION = 'v5';
 const CACHE = 'taqweem-friends-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.json',

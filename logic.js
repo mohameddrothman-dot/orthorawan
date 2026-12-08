@@ -16,7 +16,9 @@ const CATEGORIES = {
   rare:     'حالة نادرة'
 };
 
-const DEFAULT_WA_TEMPLATE = 'مرحباً {الاسم}، بذكّرك بموعدك بقسم التقويم بتاريخ {الموعد}.';
+const DEFAULT_WA_TEMPLATE = 'مرحباً {الاسم}، بذكّرك بموعدك بقسم التقويم بتاريخ {الموعد} الساعة {الوقت}.';
+/* النص الافتراضي القديم (بدون ساعة): اللي حافظو متل ما هو بيتحدّث */
+const OLD_WA_TEMPLATE = 'مرحباً {الاسم}، بذكّرك بموعدك بقسم التقويم بتاريخ {الموعد}.';
 
 /* ---------- أدوات التواريخ (كل التواريخ نصوص بصيغة YYYY-MM-DD) ---------- */
 const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -61,7 +63,7 @@ function sortSessionsDesc(list) {
 function nextAppointment(sessions) {
   const last = sortSessionsDesc(sessions)[0];
   if (!last || !last.nextDate) return null;
-  return { date: last.nextDate, important: !!last.important, fromSession: last.id };
+  return { date: last.nextDate, fromSession: last.id };
 }
 
 /* ---------- مواعيد البروتوكول (بحث نشط بس) ---------- */
@@ -130,7 +132,7 @@ function patientStatus(p, sessions, today) {
     if (!res.next) {
       const last = sortSessionsDesc(sessions)[0];
       const auto = protocolNextAfter(res.items.filter(i => i.status === 'upcoming'), last ? last.date : null);
-      if (auto) res.next = { date: auto.due, important: true, auto: true, label: itemLabel(auto) };
+      if (auto) res.next = { date: auto.due, auto: true, label: itemLabel(auto) };
     }
     const nextLate = res.next ? diffDays(today, res.next.date) : -1;
     for (const i of res.items) if (i.status === 'late') {
@@ -142,10 +144,10 @@ function patientStatus(p, sessions, today) {
       res.maxLate = Math.max(res.maxLate, nextLate);
     }
     if (res.lateReasons.length) res.lateGroup = 1;
-  } else { // حالة نادرة أو بحث منتهي: بيطلع بالمتأخرين بس إذا الموعد "مهم"
+  } else { // حالة نادرة أو بحث منتهي: بيطلع بالمتأخرين إذا فات موعدو
     const nextLate = res.next ? diffDays(today, res.next.date) : -1;
-    if (res.next && res.next.important && nextLate >= PROTOCOL.lateAfter) {
-      res.lateReasons.push('فات موعد مهم (' + fmtShort(res.next.date) + ') ' + daysTxt(nextLate));
+    if (res.next && nextLate >= PROTOCOL.lateAfter) {
+      res.lateReasons.push('فات الموعد (' + fmtShort(res.next.date) + ') ' + daysTxt(nextLate));
       res.maxLate = nextLate;
       res.lateGroup = 2;
     }
@@ -177,8 +179,10 @@ function waLink(phone, message) {
   if (!num) return null;
   return 'https://wa.me/' + num + '?text=' + encodeURIComponent(message);
 }
-function fillTemplate(tpl, name, dateTxt) {
-  return tpl.split('{الاسم}').join(name).split('{الموعد}').join(dateTxt);
+function fillTemplate(tpl, name, dateTxt, timeTxt) {
+  if (!timeTxt) tpl = tpl.replace(/\s*(بال|ال)?ساعة\s*\{الوقت\}/, ''); // موعد بدون ساعة: منشيل "الساعة"
+  else if (!tpl.includes('{الوقت}')) dateTxt += ' الساعة ' + timeTxt;  // نص معدّل ما فيه {الوقت}: الساعة بتلحق التاريخ
+  return tpl.split('{الاسم}').join(name).split('{الموعد}').join(dateTxt).split('{الوقت}').join(timeTxt || '');
 }
 
 /* ---------- بحث بالاسم (بيتجاهل الهمزات والتشكيل) ---------- */
@@ -187,4 +191,66 @@ function normalizeArabic(s) {
     .replace(/[ً-ْـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .trim();
+}
+
+/* ---------- ساعة الموعد ----------
+   محفوظة على المريض حسب التاريخ: p.times = { 'YYYY-MM-DD': 'HH:MM' } */
+const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+const MINUTES = ['00', '15', '30', '45'];
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const part = h < 12 ? 'صباحاً' : h < 17 ? 'بعد الظهر' : 'مساءً';
+  return (h % 12 || 12) + ':' + pad2(m) + ' ' + part;
+}
+function hourLabel(h) { return (h % 12 || 12) + (h < 12 ? ' ص' : ' م'); }
+function apptTime(p, date) { return (p && p.times && p.times[date]) || ''; }
+function setApptTime(times, date, time) {
+  const out = { ...(times || {}) };
+  if (time) out[date] = time; else delete out[date];
+  return out;
+}
+/* لما تنسحب المتابعات، ساعاتها بتنسحب معها */
+function moveTimes(times, oldDates, newDates) {
+  const out = { ...(times || {}) }, moved = [];
+  oldDates.forEach((d, i) => { if (d !== newDates[i] && out[d]) { moved.push([newDates[i], out[d]]); delete out[d]; } });
+  moved.forEach(([d, t]) => { out[d] = t; });
+  return out;
+}
+
+/* ---------- الاستبيانات ----------
+   settings.surveys = [{ id, name, link, when, days: [] }] · patient.surveySent = { مفتاح: تاريخ } */
+const SURVEY_RECENT = 14; // الاستبيان اللي ما انبعت بيضل بالرئيسية لهالعدد من الأيام
+const DEFAULT_SURVEY_TEMPLATE = 'مرحباً {الاسم}، لا تنسى تعبّي «{الاستبيان}».\n{الرابط}';
+const SURVEY_WHEN = {
+  follow: 'بعد كل جلسة متابعة منجزة',
+  session: 'بعد كل جلسة',
+  start: 'بعد بداية العلاج',
+  end: 'بعد انتهاء البحث'
+};
+function surveyAnchors(p, sessions, when) {
+  if (when === 'start') return p.startDate ? [{ key: 'start', date: p.startDate, label: 'بداية العلاج' }] : [];
+  if (when === 'end') {
+    const d = p.category !== 'finished' ? '' : p.finishedAt || (p.startDate ? addDays(p.startDate, researchDays(p)) : '');
+    return d ? [{ key: 'end', date: d, label: 'انتهاء البحث' }] : [];
+  }
+  return sortSessionsDesc(sessions.filter(s => s.date && !s.isFollowUp && (when === 'session' || s.done)))
+    .map(s => ({ key: s.id, date: s.date, sessionId: s.id, label: (s.done ? 'متابعة ' : 'جلسة ') + fmtShort(s.date) }));
+}
+function surveySlots(p, sessions, surveys, photos, today) {
+  if (p.category !== 'active' && p.category !== 'finished') return [];
+  const out = [];
+  for (const sv of surveys) for (const a of surveyAnchors(p, sessions, sv.when)) for (const d of sv.days) {
+    const key = sv.id + '|' + a.key + '|' + d, due = addDays(a.date, d);
+    const list = photos.filter(f => f.patientId === p.id && f.key === key).sort((x, y) => x.createdAt - y.createdAt);
+    const sent = (p.surveySent || {})[key] || '';
+    const status = list.length ? 'done' : sent ? 'sent' : due > today ? 'upcoming' : due === today ? 'today' : 'missing';
+    out.push({ sv, anchor: a, d, key, due, photos: list, sent, status });
+  }
+  return out;
+}
+/* "0، 3, ٧" ← [0,3,7] */
+function parseDays(txt) {
+  const latin = String(txt || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+  return [...new Set((latin.match(/\d+/g) || []).map(Number).filter(n => n <= 730))].sort((a, b) => a - b);
 }

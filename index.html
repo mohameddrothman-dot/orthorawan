@@ -8,12 +8,15 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <script>try { if (localStorage.getItem('friends-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <button id="back" class="icon-btn" hidden aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
     <h1 id="title">متابعة التقويم</h1>
+    <button id="undo" class="icon-btn" hidden aria-label="تراجع عن آخر تعديل"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.2-7.3L3 8"/></svg></button>
+    <button id="theme" class="icon-btn" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <a href="#/settings" class="icon-btn" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
   </header>
 
@@ -26,6 +29,7 @@
     <a href="#/rare" data-tab="rare"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>الحالات النادرة</span></a>
   </nav>
 
+  <button id="undo-pill" hidden></button>
   <div id="toast" role="status"></div>
 
   <script src="logic.js"></script>
