@@ -12,8 +12,7 @@ const PROTOCOL = {
 const CATEGORIES = {
   active:   'بحث نشط',
   finished: 'بحث منتهي',
-  archive:  'أرشيف',
-  rare:     'حالة نادرة'
+  archive:  'أرشيف'
 };
 
 const DEFAULT_WA_TEMPLATE = 'مرحباً {الاسم}، بذكّرك بموعدك بقسم التقويم بتاريخ {الموعد} الساعة {الوقت}.';
@@ -144,7 +143,7 @@ function patientStatus(p, sessions, today) {
       res.maxLate = Math.max(res.maxLate, nextLate);
     }
     if (res.lateReasons.length) res.lateGroup = 1;
-  } else { // حالة نادرة أو بحث منتهي: بيطلع بالمتأخرين إذا فات موعدو
+  } else { // بحث منتهي: بيطلع بالمتأخرين إذا فات موعدو
     const nextLate = res.next ? diffDays(today, res.next.date) : -1;
     if (res.next && nextLate >= PROTOCOL.lateAfter) {
       res.lateReasons.push('فات الموعد (' + fmtShort(res.next.date) + ') ' + daysTxt(nextLate));

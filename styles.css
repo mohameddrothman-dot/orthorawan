@@ -77,7 +77,6 @@ main { padding: 12px 14px 24px; max-width: 720px; margin: 0 auto; }
 .badge.up { background: var(--info-soft); color: var(--info); }
 .badge.today { background: var(--primary); color: #fff; }
 .badge.cat-active { background: var(--primary-soft); color: var(--primary-ink); }
-.badge.cat-rare { background: #f3e8ff; color: #7e22ce; }
 .tag { display: inline-block; background: var(--primary-soft); color: var(--primary-ink); border-radius: 6px; padding: 0 7px; font-size: 13px; font-weight: 600; margin-inline-end: 3px; }
 .grp { display: inline-block; min-width: 26px; text-align: center; border-radius: 6px; font-weight: 800; color: #fff; padding: 0 6px; }
 .grp-A { background: #2563eb; } .grp-B { background: #d97706; } .grp-C { background: #9333ea; }
@@ -244,7 +243,6 @@ dialog.sheet { max-height: 92vh; overflow-y: auto; }
   --warn: #fbbf24; --warn-soft: #3b2a08; --info: #93c5fd; --info-soft: #172a4d; --toast: #3f3a55;
 }
 :root[data-theme="dark"] .topbar { background: #24163f; }
-:root[data-theme="dark"] .badge.cat-rare { background: #3b1d55; color: #e9d5ff; }
 :root[data-theme="dark"] .tabbar a.on, :root[data-theme="dark"] .form label.sv-add { color: var(--primary-ink); }
 
 /* مريض بلّش من قبل */
@@ -252,3 +250,21 @@ dialog.sheet { max-height: 92vh; overflow-y: auto; }
 .pg-row input[type=date] { margin-top: 8px; }
 
 .search-box input[type=search] { background: transparent; }
+
+/* المدفوعات */
+.pay-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pay-two label { min-width: 0; }
+.form .pay-two input { width: 100%; }
+.money { unicode-bidi: isolate; font-weight: 700; }
+.pay-left { color: var(--late, #b91c1c); }
+.pay-amt { white-space: nowrap; }
+.pay-total { padding: 14px; }
+.pay-block + .pay-block { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.pay-line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.pay-line span { color: var(--muted); }
+.row[hidden] { display: none; }
+
+/* قائمة الإعدادات */
+.set-ic { font-size: 22px; width: 34px; text-align: center; flex-shrink: 0; }
+.chev { color: var(--muted); font-size: 24px; }
+.legacy-names { max-height: 30vh; overflow: auto; font-weight: 700; }

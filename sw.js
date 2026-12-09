@@ -3,11 +3,11 @@
    مهم: كل ما تعدّل أي ملف، كبّر رقم VERSION (v1 → v2 ...)
    لحتى الموبايل ينزّل النسخة الجديدة.
    ========================================================= */
-const VERSION = 'v5';
+const VERSION = 'v7';
 const CACHE = 'taqweem-friends-' + VERSION;
 const FILES = [
   './', './index.html', './manifest.json',
-  './styles.css', './logic.js', './db.js', './app.js',
+  './styles.css', './logic.js', './db.js', './app.js', './money.js',
   './cairo-arabic.woff2', './cairo-latin.woff2',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png'
 ];
